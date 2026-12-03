@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f7dce8">
+<title>Love Letter 💌</title>
+<style>
+:root{--ink:#65465d;--pink:#ef9fbd;--cream:#fffaf7}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:#f7dce8;color:var(--ink)}
+body{display:grid;place-items:center}
+#game-shell{position:relative;width:min(100vw,480px);height:min(100dvh,850px);min-height:420px;overflow:hidden;background:#f9dce8;box-shadow:0 18px 60px #9c668533}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none}
+.topline{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center}
+.pill{border:1px solid #fff9;background:#fff9;border-radius:999px;padding:8px 13px;font-size:12px;letter-spacing:.08em;font-weight:800;box-shadow:0 5px 20px #9d65851a;backdrop-filter:blur(8px)}
+.score{position:absolute;top:65px;left:0;right:0;text-align:center;font-size:42px;font-weight:900;color:#fff;text-shadow:0 3px 0 #d78ba8,0 5px 18px #a65d7a55}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:linear-gradient(#fff1,#f9dce866);transition:opacity .25s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.panel{width:min(100%,360px);max-height:calc(100% - 12px);overflow-y:auto;padding:25px 23px 22px;text-align:center;border:1px solid #fff;background:#fffaf0eF;border-radius:28px;box-shadow:0 20px 60px #9d668533;backdrop-filter:blur(12px);scrollbar-width:thin;scrollbar-color:#e8b6ca transparent}
+.stamp{font-size:54px;line-height:1.2;filter:drop-shadow(0 6px 5px #d88ca655);animation:float 2.4s ease-in-out infinite}
+h1{font-family:Georgia,serif;font-size:38px;letter-spacing:.04em;margin:8px 0 6px;color:#b85e83}
+.subtitle{font-family:Georgia,serif;font-style:italic;color:#987489;font-size:15px;line-height:1.5;margin:0 0 22px}
+button{border:0;border-radius:999px;background:linear-gradient(135deg,#e88eaf,#d8759d);color:white;font-weight:900;letter-spacing:.12em;padding:14px 28px;min-width:180px;box-shadow:0 7px 0 #bd648b,0 12px 25px #d77fa844;cursor:pointer;font-size:13px;transition:transform .12s,filter .12s}
+button:active{transform:translateY(4px);box-shadow:0 3px 0 #bd648b}
+button.secondary{margin-top:12px;background:#f3e5ed;color:#94677f;box-shadow:0 5px 0 #dfc7d5}
+.stats{display:flex;justify-content:center;gap:24px;margin:4px 0 16px}
+.love-note{display:none;text-align:left;margin:14px 0 18px;padding:19px 18px 16px;border-radius:5px 5px 13px 13px;background:linear-gradient(145deg,#fffdf9,#fff5f3);border:1px solid #f1dce2;box-shadow:0 7px 18px #b8788c1c;position:relative}
+.love-note:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#eaa4bd,#f4d6df,#eaa4bd)}
+.love-note .note-title{font:italic 19px Georgia,serif;color:#b85e83;text-align:center;margin:3px 0 12px}
+.love-note p{font:italic 13px/1.65 Georgia,serif;color:#795d6d;margin:0 0 10px}
+.love-note .signature{text-align:right;color:#b85e83;font-weight:bold;margin:13px 0 0}
+.stat b{display:block;font-size:25px;color:#bd6b8c}.stat span{font-size:10px;letter-spacing:.12em;color:#a98a9c}
+.hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#9b7189;font-size:11px;letter-spacing:.12em;font-weight:800;text-shadow:0 1px #fff}
+.sound{pointer-events:auto;cursor:pointer;border:0;background:#fff9;color:#8f627b;border-radius:50%;width:38px;height:38px;padding:0;min-width:0;box-shadow:0 4px 14px #9d668522;font-size:16px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media(min-width:600px){#game-shell{border-radius:26px;height:min(92dvh,850px)}}
+</style>
+</head>
+<body>
+<div id="game-shell">
+ <canvas id="game" aria-label="Jogo Love Letter"></canvas>
+ <div class="hud">
+  <div class="topline"><div class="pill">✉ LOVE LETTER</div><button class="sound" id="soundBtn" aria-label="Ativar ou desativar som">♫</button></div>
+  <div class="score" id="score">0</div>
+  <div class="hint" id="hint">TOQUE OU PRESSIONE ESPAÇO PARA VOAR</div>
+ </div>
+ <div class="overlay" id="overlay">
+  <div class="panel">
+   <div class="stamp" id="stamp">💌</div>
+   <h1 id="heading">Love Letter</h1>
+   <p class="subtitle" id="message">Uma carta, um destino<br>e infinitas tentativas.</p>
+   <div class="stats" id="stats" style="display:none">
+    <div class="stat"><b id="finalScore">0</b><span>PONTOS</span></div>
+    <div class="stat"><b id="bestScore">0</b><span>RECORDE</span></div>
+   </div>
+   <div class="love-note" id="loveNote">
+    <div class="note-title">Uma cartinha pra você ♡</div>
+    <p>Meu amor,</p>
+    <p>Queria que você soubesse o quanto é especial pra mim. Mesmo nos dias comuns, você consegue deixar tudo mais bonito só por existir na minha vida.</p>
+    <p>Se eu pudesse escolher de novo, ainda escolheria conhecer você, cuidar desse carinho e continuar construindo nossas lembranças, um dia de cada vez.</p>
+    <p>Essa cartinha é só um jeitinho pequeno de lembrar que você mora nos meus pensamentos e tem um lugar enorme no meu coração. Gosto muito de você. ❤️</p>
+    <p class="signature">Com todo meu carinho,<br>Nathan</p>
+   </div>
+   <button id="playBtn">COMEÇAR</button>
+   <br><button class="secondary" id="menuBtn" style="display:none">VOLTAR AO MENU</button>
+  </div>
+ </div>
+</div>
+<script>
+(() => {
+ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+ const shell=document.getElementById('game-shell'),overlay=document.getElementById('overlay');
+ const scoreEl=document.getElementById('score'),hint=document.getElementById('hint');
+ const playBtn=document.getElementById('playBtn'),menuBtn=document.getElementById('menuBtn');
+ const soundBtn=document.getElementById('soundBtn');
+ let W=480,H=800,dpr=1,state='menu',score=0,best=Number(localStorage.getItem('loveLetterBest')||0);
+ let bird,obstacles,particles,clouds,frame=0,speed=2.55,gap=190,spawn=0,soundOn=true,audio=null,musicTimer=null,musicStep=0;
+ const phrases=['Até as cartas precisam de uma segunda chance.','Nem toda jornada termina na primeira tentativa.','O destino ainda não recebeu sua carta.','Às vezes, é preciso tentar mais uma vez.','Toda carta merece chegar ao seu destino.'];
+ const rand=(a,b)=>Math.random()*(b-a)+a;
+ function resize(){
+  const r=shell.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
+  W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(bird){bird.x=W*.28;bird.y=Math.min(H*.42,300)}
+ }
+ new ResizeObserver(resize).observe(shell);resize();
+ function getAudio(){audio=audio||(window.AudioContext?new AudioContext():new webkitAudioContext());if(audio.state==='suspended')audio.resume();return audio}
+ function tone(freq=620,duration=.07,type='sine'){
+  if(!soundOn)return;
+  try{let ac=getAudio(),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.035,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+duration)}catch(e){}
+ }
+ // Melodia ambiente original, suave e em loop (sem áudio externo).
+ const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
+ function playMusicNote(freq,when,duration=.9,volume=.012){let ac=getAudio(),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(freq,when);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+.12);g.gain.exponentialRampToValueAtTime(.0001,when+duration);o.connect(g);g.connect(ac.destination);o.start(when);o.stop(when+duration+.03)}
+ function startMusic(){if(!soundOn||musicTimer)return;try{let ac=getAudio();const tick=()=>{if(!soundOn)return;let t=ac.currentTime+.04;let n=melody[musicStep%melody.length];playMusicNote(n,t,.8,.010);if(musicStep%4===0)playMusicNote(n/2,t,1.5,.006);musicStep++};tick();musicTimer=setInterval(tick,620)}catch(e){}}
+ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+ function reset(){
+  score=0;speed=2.55;gap=Math.max(160, H*.235);spawn=0;frame=0;
+  bird={x:W*.28,y:H*.42,vy:0,rot:0};
+  obstacles=[];particles=[];scoreEl.textContent='0';hint.textContent='TOQUE OU PRESSIONE ESPAÇO PARA VOAR';
+ }
+ function start(){startMusic();reset();state='playing';overlay.classList.add('hidden');hint.style.display='block';flap()}
+ function flap(){if(state!=='playing')return;bird.vy=-6.25;tone(680,.055);for(let i=0;i<4;i++)particles.push({x:bird.x-15,y:bird.y+rand(-7,7),vx:rand(-2,-.5),vy:rand(-1,1),life:24,size:rand(2,4),heart:false})}
+ function gameOver(){
+  if(state!=='playing')return;state='over';tone(190,.22,'triangle');
+  if(score>best){best=score;localStorage.setItem('loveLetterBest',best)}
+  document.getElementById('stamp').textContent='💌';document.getElementById('heading').textContent='Uma mensagem pra ela';
+  document.getElementById('message').textContent='Antes de tentar outra vez, leia com carinho…';
+  document.getElementById('loveNote').style.display='block';
+  document.getElementById('finalScore').textContent=score;document.getElementById('bestScore').textContent=best;
+  document.getElementById('stats').style.display='flex';playBtn.textContent='TENTAR NOVAMENTE';menuBtn.style.display='inline-block';
+  overlay.classList.remove('hidden');hint.style.display='none';
+ }
+ function menu(){state='menu';document.getElementById('stamp').textContent='💌';document.getElementById('heading').textContent='Love Letter';document.getElementById('message').innerHTML='Uma carta, um destino<br>e infinitas tentativas.';document.getElementById('stats').style.display='none';document.getElementById('loveNote').style.display='none';playBtn.textContent='COMEÇAR';menuBtn.style.display='none';overlay.classList.remove('hidden');hint.style.display='block';hint.textContent='TOQUE OU PRESSIONE ESPAÇO PARA VOAR'}
+ function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ function heart(x,y,s,color){ctx.save();ctx.translate(x,y);ctx.scale(s/20,s/20);ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-22,-7,-10,-20,0,-9);ctx.bezierCurveTo(10,-20,22,-7,0,7);ctx.fillStyle=color;ctx.fill();ctx.restore()}
+ function drawCloud(x,y,s=1,alpha=.8){
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#fff9f7';ctx.beginPath();ctx.arc(x,y,18*s,0,Math.PI*2);ctx.arc(x+19*s,y-9*s,23*s,0,Math.PI*2);ctx.arc(x+43*s,y,17*s,0,Math.PI*2);ctx.arc(x+22*s,y+5*s,19*s,0,Math.PI*2);ctx.fill();ctx.restore()
+ }
+ function background(){
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f4cddd');g.addColorStop(.55,'#f8e1e7');g.addColorStop(1,'#d9dff1');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // soft sun glow
+  let rg=ctx.createRadialGradient(W*.78,H*.2,5,W*.78,H*.2,H*.35);rg.addColorStop(0,'#fff5dcaa');rg.addColorStop(1,'#fff5dc00');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){let x=((i*113-frame*.22)%(W+120)+W+120)%(W+120)-50;let y=100+(i*137)%Math.max(220,H*.65);drawCloud(x,y,.65+(i%3)*.2,.38)}
+  for(let i=0;i<20;i++){let x=(i*83+frame*.12)%(W+10),y=(i*127+Math.sin(frame*.015+i)*12)%(H*.85);ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(x,y,1.2+(i%3)*.5,0,Math.PI*2);ctx.fill()}
+  // distant rolling hills
+  ctx.fillStyle='#e6c9d9';ctx.beginPath();ctx.moveTo(0,H*.87);ctx.quadraticCurveTo(W*.22,H*.78,W*.48,H*.87);ctx.quadraticCurveTo(W*.75,H*.96,W,H*.83);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  ctx.fillStyle='#d5c8df';ctx.beginPath();ctx.moveTo(0,H*.93);ctx.quadraticCurveTo(W*.3,H*.84,W*.55,H*.94);ctx.quadraticCurveTo(W*.8,H*.99,W,H*.9);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ }
+ function drawLetter(){
+  ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.rot);
+  ctx.shadowColor='#9f648555';ctx.shadowBlur=13;ctx.shadowOffsetY=5;
+  ctx.fillStyle='#fffaf4';ctx.beginPath();ctx.roundRect(-17,-13,34,27,5);ctx.fill();
+  ctx.shadowColor='transparent';ctx.strokeStyle='#e9c8d5';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-15,-10);ctx.lineTo(0,2);ctx.lineTo(15,-10);ctx.stroke();
+  heart(0,-1,12,'#df789d');
+  ctx.restore();
+ }
+ function drawObstacle(o){
+  // pastel cloud columns with scalloped ends
+  ctx.save();ctx.fillStyle='#fff8f5';ctx.shadowColor='#a66f8c33';ctx.shadowBlur=12;
+  roundedRect(o.x+5,0,o.w-10,o.top,12);
+  roundedRect(o.x+5,o.top+gap,o.w-10,H-(o.top+gap),12);
+  ctx.shadowBlur=0;ctx.fillStyle='#f3d8e4';
+  for(let k=0;k<4;k++){let yy=o.top-9-k*18;if(yy>0){ctx.beginPath();ctx.arc(o.x+o.w/2,yy,10,0,Math.PI*2);ctx.fill()}}
+  for(let k=0;k<4;k++){let yy=o.top+gap+9+k*18;if(yy<H){ctx.beginPath();ctx.arc(o.x+o.w/2,yy,10,0,Math.PI*2);ctx.fill()}}
+  // tiny hearts
+  heart(o.x+o.w/2,o.top-25,9,'#e9a4bd');heart(o.x+o.w/2,o.top+gap+25,9,'#e9a4bd');
+  ctx.restore();
+ }
+ function addObstacle(){let margin=100;let top=rand(margin,Math.max(margin+10,H-gap-margin));obstacles.push({x:W+35,w:68,top,passed:false})}
+ function update(){
+  frame++;
+  if(state==='playing'){
+   bird.vy+=.34;bird.y+=bird.vy;bird.rot=Math.max(-.45,Math.min(.9,bird.vy*.075));
+   speed=Math.min(4.4,2.55+score*.055);gap=Math.max(145,H*.235-score*1.1);
+   if(frame%Math.max(76,Math.floor(112-score*.7))===0)addObstacle();
+   for(let o of obstacles){
+    o.x-=speed;
+    if(!o.passed&&o.x+o.w<bird.x){o.passed=true;score++;scoreEl.textContent=score;tone(880,.08);for(let i=0;i<8;i++)particles.push({x:bird.x,y:bird.y,vx:rand(-2,2),vy:rand(-2,2),life:30,size:rand(3,6),heart:true})}
+    let bx=bird.x-13,by=bird.y-10,bw=26,bh=20;
+    if(bx+ bw>o.x+4&&bx<o.x+o.w-4&&(by<o.top||by+bh>o.top+gap))gameOver();
+   }
+   obstacles=obstacles.filter(o=>o.x+o.w>-20);
+   if(bird.y>H-45||bird.y<5)gameOver();
+  }else if(state==='menu'){frame++}
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--});particles=particles.filter(p=>p.life>0);
+ }
+ function draw(){
+  ctx.clearRect(0,0,W,H);background();
+  // tiny floating hearts in the idle/game scene
+  for(let i=0;i<5;i++){let x=(i*121+frame*.35)%(W+20),y=H*.22+(i*91)% (H*.55);heart(x,y+Math.sin(frame*.025+i)*5,7,'#ffffff66')}
+  obstacles.forEach(drawObstacle);
+  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/30);if(p.heart)heart(p.x,p.y,p.size*2,'#e88eae');else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}});ctx.globalAlpha=1;
+  if(bird)drawLetter();else{bird={x:W*.28,y:H*.42,vy:0,rot:0};drawLetter();bird=null}
+  // foreground soft cloud bank
+  drawCloud(W*.12,H*.98,1.6,.7);drawCloud(W*.88,H*.99,1.8,.7);
+ }
+ function loop(){update();draw();requestAnimationFrame(loop)}
+ function action(){if(state==='menu')start();else if(state==='playing')flap()}
+ canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='playing')flap();else if(state==='menu')start()});
+ window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();action()}if(e.code==='Escape'&&state==='playing')gameOver()});
+ playBtn.addEventListener('click',start);menuBtn.addEventListener('click',menu);
+ soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪';if(soundOn){startMusic();tone()}else{stopMusic()}});
+ reset();loop();
+})();
+</script>
+</body>
+</html>
